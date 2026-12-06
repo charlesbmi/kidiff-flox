@@ -9,7 +9,12 @@
       "x86_64-linux"
     ] (system:
       let
-        pkgs = nixpkgs.legacyPackages.${system};
+        pkgs = import nixpkgs {
+          inherit system;
+          # Flox already distributes this exact KiCad binding for Apple Silicon.
+          config.problems.handlers.kicad-base.broken = "ignore";
+          config.problems.handlers.kicad.broken = "ignore";
+        };
         python = pkgs.python314.withPackages (ps: [ ps.kicad ]);
       in {
         default = pkgs.stdenvNoCC.mkDerivation {
